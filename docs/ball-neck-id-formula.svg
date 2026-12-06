@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540" role="img"><style>text{font-family:Arial,sans-serif;fill:#173344}.title{font-size:26px;font-weight:bold}.label{font-size:20px}.small{font-size:16px}.dim{stroke:#58717d;stroke-width:1.5;fill:none}.profile{stroke:#008577;stroke-width:4;fill:none}.guide{stroke:#94aab1;stroke-width:2;stroke-dasharray:7 5;fill:none}</style><rect width="900" height="540" rx="24" fill="#f3f8fa"/><title>Symmetric Ball Neck ID circular segment</title><desc>True circular geometry at 16 pixels per millimetre: radius 20, half-chord 5, centre-to-chord distance 19.3649167 and radial enlargement 0.6350833 millimetres.</desc>
+<text x="36" y="44" class="title">Ball Neck (ID) · find the extra bore radius</text>
+<text x="36" y="78" class="small">Main-circle construction · equal scale on both axes · blends omitted</text>
+<path d="M280 130.1613A320 320 0 0 1 440 130.1613" class="profile"/>
+<path d="M280 130.1613H440M360 120V440" class="guide"/>
+<path d="M360 440L440 130.1613M360 440L280 130.1613" class="dim"/>
+<circle cx="360" cy="440" r="5" fill="#173344"/>
+<circle cx="280" cy="130.1613" r="5" fill="#008577"/><circle cx="440" cy="130.1613" r="5" fill="#008577"/>
+<path d="M360 145H375V130.1613" class="dim"/>
+<text x="380" y="450" class="label">C · circle centre</text>
+<text x="115" y="170" class="small">Rear sharp join</text><path d="M230 161L277 134" class="dim"/>
+<text x="465" y="170" class="small">Front sharp join</text><path d="M467 156L444 135" class="dim"/>
+<path d="M360 190H440M360 184V196M440 184V196" class="dim"/><text x="378" y="217" class="label">a = 5</text>
+<text x="255" y="300" class="label">b = 19.3649…</text><path d="M338 308H357" class="dim"/>
+<text x="435" y="337" class="label">R = 20</text><path d="M434 327L392 317" class="dim"/>
+<path d="M360 120H630M440 130.1613H630M620 120V130.1613" class="dim"/>
+<text x="645" y="125" class="label">h = 0.6351…</text><text x="645" y="152" class="small">h = R − b</text>
+<text x="36" y="490" class="label">Sharp-join span L2 A = 10 mm</text>
+<text x="36" y="520" class="label">D3 = 15 + 2h = 16.2702 mm</text></svg>
