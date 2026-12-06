@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "prepared_on": "2026-12-06",
+  "date_timezone": "Asia/Kuala_Lumpur",
+  "source": "Sanitized maintainer summary of inspected evidence; original artifacts are private.",
+  "new_tests_run_for_this_package": false,
+  "machine_validation_claimed": false,
+  "fixtures": [
+    {
+      "id": "V001",
+      "function": "Hole PCD",
+      "units": "mm",
+      "inputs": {
+        "pcd": 100,
+        "holes": 4,
+        "start_angle_degrees": 0,
+        "direction": "CCW",
+        "origin_x": 10,
+        "origin_y": -5
+      },
+      "expected": {
+        "coordinates": [
+          {
+            "hole": 1,
+            "x": 60,
+            "y": -5
+          },
+          {
+            "hole": 2,
+            "x": 10,
+            "y": 45
+          },
+          {
+            "hole": 3,
+            "x": -40,
+            "y": -5
+          },
+          {
+            "hole": 4,
+            "x": 10,
+            "y": -55
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "archived automated coordinate assertions",
+        "build": 249,
+        "version": "0.8.224",
+        "date": "2026-12-05",
+        "result": "passed",
+        "absolute_tolerance_mm": 1e-10,
+        "suite": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "scope": "Four-hole coordinate fixture; not rerun against build 250 for documentation."
+      }
+    },
+    {
+      "id": "V002",
+      "function": "Polygon",
+      "units": "mm",
+      "inputs": {
+        "sides": 6,
+        "dimension_mode": "Across flats",
+        "size": 30,
+        "profile": "Outer profile",
+        "end_mill": false,
+        "rotation_degrees": 0,
+        "centre_x": 0,
+        "centre_y": 0
+      },
+      "expected": {
+        "centre_to_corner_display": "17.3205",
+        "side_length_display": "17.3205",
+        "interior_angle_degrees": 120
+      },
+      "evidence": {
+        "kind": "archived automated geometry assertions",
+        "build": 249,
+        "version": "0.8.224",
+        "date": "2026-12-05",
+        "result": "passed",
+        "absolute_tolerance_unrounded_values": 1e-10,
+        "suite": {
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "scope": "Radius and side length 10*sqrt(3) mm; angle 120 degrees. No cutting strategy claim; not rerun against build 250 for documentation."
+      }
+    },
+    {
+      "id": "V003",
+      "function": "Ball Neck (ID)",
+      "units": "mm",
+      "inputs": {
+        "mode": "Symmetric",
+        "direction": "Front to rear",
+        "z_start": 0,
+        "d1_front_id": 15,
+        "d2_rear_id_linked": 15,
+        "main_r": 20,
+        "front_corner_r": 1,
+        "rear_corner_r_linked": 1,
+        "nose_r": 0.4,
+        "l1_reference": "A",
+        "l1": 25,
+        "l2_reference": "A",
+        "l2": 10
+      },
+      "expected": {
+        "maximum_bore_d3_display": "16.2702",
+        "l1_when_switched_to_b": 30,
+        "l2_when_switched_to_b": 5,
+        "code_unchanged_after_reference_conversion": true,
+        "contour": [
+          "G01 X15.000 Z-25.275",
+          "G02 X15.085 Z-25.616 R1.400",
+          "G03 X15.085 Z-35.184 R19.600",
+          "G02 X15.000 Z-35.525 R1.400"
+        ]
+      },
+      "evidence": {
+        "kind": "archived automated UI assertions",
+        "build": 250,
+        "version": "0.8.225",
+        "date": "2026-12-05",
+        "result": "passed",
+        "suite": {
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "scope": "Exact displayed D3, generated contour and A/B conversions. Software evidence, not machining validation."
+      }
+    },
+    {
+      "id": "V004",
+      "function": "Quick Calc - Outer diameter Type 1",
+      "units": "mm",
+      "inputs": {
+        "mode": "Finish",
+        "direction": "P1 -> P2",
+        "nose_r": 0.4,
+        "p1": {
+          "x": 25,
+          "z": 0,
+          "r": 3
+        },
+        "p2": {
+          "x": 50,
+          "z": -25,
+          "r": 3
+        }
+      },
+      "expected": {
+        "angle_degrees_display": "26.5651",
+        "nominal_diameters": [
+          25,
+          50
+        ],
+        "axial_length": 25,
+        "corner_radii": [
+          3,
+          3
+        ],
+        "contour": [
+          "G01 X20.492 Z0.000",
+          "G03 X26.574 Z-1.879 R3.400",
+          "G01 X49.282 Z-24.588",
+          "G03 X50.000 Z-26.108 R3.400"
+        ]
+      },
+      "evidence": {
+        "kind": "direct installed-app observation",
+        "build": 250,
+        "version": "0.8.225",
+        "date": "2026-12-06",
+        "result": "observed",
+        "scope": "Captured app output only; not an independent compensation proof or physical machining test."
+      }
+    }
+  ]
+}
