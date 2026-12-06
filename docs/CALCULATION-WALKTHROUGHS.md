@@ -1,59 +1,135 @@
-# How the calculators work: two worked examples
+# From inputs to exact G-code: two worked examples
 
-[Back to the community home](../README.md) · [Validation examples](../validation/EXAMPLES.md)
+[Community home](../README.md) · [Recorded app outputs](../validation/EXAMPLES.md) · [Evidence](../validation/EVIDENCE.md)
 
-Follow the numbers from input to answer. These examples explain **part geometry**: a taper angle in Quick Calc and the maximum bore diameter in Round Calculator. They do not derive a complete compensated toolpath.
+**For the two examples below, calculations from standard line-and-circle geometry reproduce all eight recorded CNC Pilot Pro G-code lines exactly at the posted three-decimal precision.** This includes X, Z, arc radius and G01/G02/G03 selection—not just the taper angle or bore diameter.
 
-All lengths are in **millimetres**. **X and D are diameters; R is a radius.** A diameter change must be divided by two before using it as a radial distance. Use degrees for the angle calculation below.
+The calculations were checked separately from the application, without running or importing its calculation code. They were compared with the existing build 250 outputs. This demonstrates numerical agreement for these specific inputs and modes, not a guarantee for every possible profile or a claim of physical machining accuracy.
+
+## Read this first
+
+- Work in **(Z, r)** coordinates, where r is distance from the spindle axis. Values are in millimetres. The posted diameter is **X = 2r**; an arc's R remains a radius.
+- **C** denotes a nominal part-circle centre. **K** denotes the centre of the corresponding circle in the posted tool-reference path. They are not necessarily points on the machined surface.
+- **n = 0.4** is Nose R. The app's fixed tool-reference convention for these examples translates the nose-centre path by **(−n, −n) for OD** and **(−n, +n) for ID**, in (Z, r). These signs belong to these examples; they are not universal settings for every insert orientation or machining direction.
+- The nose-centre path first offsets the part surface by the physical nose radius. The translation then converts that centre position to the theoretical tool tip used by the posted coordinates. Both operations are necessary.
+- Use full precision throughout. Numbers printed with nine decimals below are explanatory approximations; round X, Z and R to three decimals **only at the end**.
+- These are already nose-compensated **contour excerpts**. Do not apply the same full nose correction again using controller compensation. They do not define the preceding position, safe approach, tool/offset selection, feed, spindle or retract.
+
+In the drawings and derivations, +Z is right and +r is up. Arc sweeps below use this view: clockwise is G02 and counterclockwise is G03. G01 is a straight move, and G18 selects the XZ plane; see the [official Haas lathe G-code reference](https://haascnc.com/service/online-operator-s-manuals/lathe-operator-s-manual/lathe---g-codes.html) for those command definitions. This reference does not certify this app or these contours for a particular controller.
 
 ## 1. Quick Calc — find the taper angle
 
-### Enter these values
+This example continues all the way from the angle to the four posted contour endpoints.
 
-Open **Jobs → Quick Calc → Outer diameter → Type 1**. Select **Finish**, **P1 → P2** and **Nose R 0.4**. Enter both X and Z values; leave A empty so the app calculates it.
+### 1.1 Enter the example
 
-| Point | X diameter | Z position | Corner R |
+Open **Jobs → Quick Calc → Outer diameter → Type 1**. Select **Finish**, **P1 → P2**, Nose R **0.4**. Leave A empty for automatic calculation. Type 1 has a **front face** and a **rear straight land**.
+
+| Point | X diameter | Z | Corner R |
 | --- | ---: | ---: | ---: |
 | P1, front | 25 | 0 | 3 |
-| P2, rear | 50 | -25 | 3 |
+| P2, rear | 50 | −25 | 3 |
 
-![Taper triangle: P1 is at X25 Z0, P2 is at X50 Z-25; axial length is 25 and radial change is 12.5.](quick-taper-formula.svg)
+![Taper triangle: axial run 25, radial rise 12.5 and angle 26.5651 degrees.](quick-taper-formula.svg)
 
-The diagram shows the **theoretical sharp-point triangle** used to find the angle. The R3 blends round its ends in the actual profile; they are deliberately omitted from this construction diagram.
+This construction shows the theoretical sharp points; the actual R3 blends replace their corners.
 
-### What the symbols mean
+### 1.2 Calculate the angle and taper line
 
-| Symbol | Meaning | This example |
-| --- | --- | ---: |
-| L | Axial distance, absolute difference between Z values | 25 mm |
-| Δr | Radial difference, half the absolute diameter difference | 12.5 mm |
-| A | Acute taper angle measured from the spindle/Z axis | To calculate |
+$$L=|{-25}-0|=25,\qquad \Delta r=\frac{50-25}{2}=12.5$$
 
-### Formula and substitution
+$$A=\tan^{-1}(12.5/25)=26.565051177\ldots^\circ$$
 
-$$L = |Z_2-Z_1| = |-25-0| = 25\text{ mm}$$
+The app displays **26.5651°**, the angle to Z, not the full included angle.
 
-$$\Delta r = \frac{|X_2-X_1|}{2} = \frac{|50-25|}{2} = 12.5\text{ mm}$$
+In radius coordinates, P1 = (0, 12.5) and P2 = (−25, 25). Their straight line is:
 
-A right triangle gives tan(A) = opposite ÷ adjacent:
+$$r=12.5-0.5Z\quad\Longleftrightarrow\quad Z+2r-25=0$$
 
-$$A = \tan^{-1}\left(\frac{\Delta r}{L}\right)
-= \tan^{-1}\left(\frac{12.5}{25}\right)
-= 26.565051\ldots^\circ$$
+A unit vector normal to that line, pointing away from the OD material, is:
 
-**Expected displayed angle: 26.5651°.** This is the angle of one taper side to Z, not the full included angle. Corner R and Nose R affect the curved joins and generated coordinates, not this straight taper's nominal angle.
+$$u=(1/\sqrt5,\ 2/\sqrt5)=(0.4472135955\ldots,\ 0.8944271910\ldots)$$
 
-If the angle is known instead, rearrange the same formula: **L = Δr ÷ tan(A)**. Using the unrounded angle above gives L = 25 mm and, for this front-to-rear example, Z2 = Z1 − L = −25 mm. Entering a rounded angle can produce a slightly different calculated Z.
+### 1.3 Find both nominal R3 circle centres
 
-### Compare with the app
+A point (Zc, rc) is 3 mm below the taper when:
 
-The angle **26.5651°** was observed in installed build 250. [V004](../validation/EXAMPLES.md#v004--quick-calc-outer-diameter-type-1) records the same inputs and the separately observed four-line compensated contour. Do not expect the P coordinates to equal every generated code endpoint: the corner blends and tool nose compensation introduce tangent points.
+$$Z_c+2r_c-25=-3\sqrt5$$
+
+For the **front** R3 blend, tangency to the face Z = 0 puts its centre at Zc = −3. Substitute:
+
+$$-3+2r_c-25=-3\sqrt5\quad\Rightarrow\quad r_c=(28-3\sqrt5)/2$$
+
+$$C_F=(-3,\ 10.645898034\ldots)$$
+
+For the **rear** R3 blend, tangency to the land r = 25 puts its centre at rc = 25 − 3 = 22:
+
+$$Z_c+44-25=-3\sqrt5\quad\Rightarrow\quad Z_c=-19-3\sqrt5$$
+
+$$C_R=(-25.708203932\ldots,\ 22)$$
+
+The four nominal surface tangent points are **CF + (3, 0)**, **CF + 3u**, **CR + 3u**, and **CR + (0, 3)**. The middle two lie on the taper; the others meet the front face and rear land. These are surface points, before nose compensation.
+
+### 1.4 Apply the nose radius and tool-reference shift
+
+The nose centre travels outside these convex OD blends, so both path radii increase:
+
+$$R_{path}=3+0.4=3.4$$
+
+The OD reference shift is t = (−0.4, −0.4). Translate the two circle centres:
+
+$$K_F=C_F+t=(-3.4,\ 10.245898034\ldots)$$
+
+$$K_R=C_R+t=(-26.108203932\ldots,\ 21.6)$$
+
+Now calculate the posted-reference endpoints Q1 to Q4:
+
+| Endpoint | Formula in (Z, r) | Meaning |
+| --- | --- | --- |
+| Q1 | KF + (3.4, 0) | Front face / first arc start |
+| Q2 | KF + 3.4u | Front blend / taper join |
+| Q3 | KR + 3.4u | Taper / rear blend join |
+| Q4 | KR + (0, 3.4) | Rear blend / straight land join |
+
+For example, Q2 is:
+
+$$Z_2=-3.4+\frac{3.4}{\sqrt5}=-1.879473775\ldots$$
+
+$$X_2=2\left(10.245898033750315+\frac{6.8}{\sqrt5}\right)=26.573900966\ldots$$
+
+Use the full expression for KF above when reproducing the calculation; its displayed decimal is abbreviated.
+
+### 1.5 Convert r to X and choose each motion
+
+| Row | Motion | Calculated X diameter | Calculated Z | Posted R |
+| --- | --- | ---: | ---: | ---: |
+| 1 | G01 | 20.491796068 | 0.000000000 | — |
+| 2 | G03 | 26.573900966 | -1.879473775 | 3.400 |
+| 3 | G01 | 49.282104899 | -24.587677708 | — |
+| 4 | G03 | 50.000000000 | -26.108203932 | 3.400 |
+
+The front circle's radial vector turns from 0° to 63.434948823°: **G03**. The taper between Q2 and Q3 is straight: **G01**. The rear radial vector turns from 63.434948823° to 90°: **G03**. Both arcs are smaller than 180° and use positive R3.400.
+
+The first G01 specifies the contour's starting endpoint Q1. It does not validate the move from whatever position the machine occupied beforehand.
+
+### 1.6 Exact three-decimal result
+
+```gcode
+G01 X20.492 Z0.000
+G03 X26.574 Z-1.879 R3.400
+G01 X49.282 Z-24.588
+G03 X50.000 Z-26.108 R3.400
+```
+
+**Match: 4 of 4 lines**, including command, X, Z and R, against [V004's recorded app output](../validation/EXAMPLES.md#v004--quick-calc-outer-diameter-type-1).
+
+The last Z is −26.108 rather than the entered −25 because P2 is a theoretical sharp corner. Its R3 blend extends to the rear land, and the tool-reference translation shifts the posted endpoint again. Likewise, the first code X is not the input X25.
 
 ## 2. Round Calculator — find the maximum bore diameter
 
-This example uses **Ball Neck (ID), Symmetric**, an internal circular enlargement between two equal bores. We calculate the automatic **D3 / maximum ID**, while Main R is supplied by the user.
+This example continues from the bore diameter to all three compensated arcs of **Ball Neck (ID), Symmetric**.
 
-### Enter these values
+### 2.1 Enter the example
 
 Open **Jobs → Round Calculator → ID → Ball Neck (ID)**. Select **Symmetric**, **Front to rear**, Z-start **0**, and **A** for both length references.
 
@@ -61,70 +137,137 @@ Open **Jobs → Round Calculator → ID → Ball Neck (ID)**. Select **Symmetric
 | --- | ---: | --- |
 | D1 / front ID | 15 | Front bore diameter |
 | D2 / rear ID | 15, linked | Same diameter in Symmetric mode |
-| Main R | 20 | Radius of the main circular enlargement |
-| Front Corner R | 1 | Blend into the front bore |
-| Rear Corner R | 1, linked | Matching rear blend |
-| Nose R | 0.4 | Tool nose radius for generated code |
+| Main R | 20 | Main enlargement radius |
+| Front Corner R | 1 | Front bore blend |
+| Rear Corner R | 1, linked | Rear bore blend |
+| Nose R | 0.4 | Physical tool nose radius |
 | L1 A | 25 | Front face to theoretical front join |
-| L2 A | 10 | Axial span between theoretical sharp joins |
+| L2 A | 10 | Span between theoretical sharp joins |
 
-![Circular segment construction: equal bore joins span 10 mm, half-span a is 5 mm, circle radius R is 20 mm, and radial enlargement h is R minus the centre-to-chord distance b.](ball-neck-id-formula.svg)
+![Main-circle triangle with R20, half-span 5 and radial enlargement h.](ball-neck-id-formula.svg)
 
-The sharp joins are where the unblended circle would meet the straight bores. L2 A is **not** the distance between the final corner-blend tangent points. The diagram isolates the main-circle construction; the R1 blends and tool are omitted.
+The diagram omits the R1 end blends. L2 A measures the unblended sharp intersections, not the final blend tangent points.
 
-### What the symbols mean
+### 2.2 Find the main circle and maximum bore
 
-| Symbol | Meaning | This example |
-| --- | --- | ---: |
-| D | Common bore diameter, D1 = D2 | 15 mm |
-| R | Main-circle radius | 20 mm |
-| a | Half the sharp-join span, L2 A ÷ 2 | 5 mm |
-| b | Distance from circle centre to the chord joining the sharp joins | To calculate |
-| h | Radial enlargement above the original bore wall (the sagitta) | To calculate |
-| D3 | Largest diameter inside the enlargement | To calculate |
+The common bore radius is r0 = 15 ÷ 2 = 7.5. The half-span is a = 10 ÷ 2 = 5. By Pythagoras:
 
-### Formula and substitution
+$$b=\sqrt{20^2-5^2}=\sqrt{375}=19.364916731\ldots$$
 
-The right triangle in the diagram has hypotenuse R and sides a and b. From **a² + b² = R²**:
+The main centre lies halfway between Z−25 and Z−35:
 
-$$a = \frac{L2_A}{2} = \frac{10}{2} = 5\text{ mm}$$
+$$C=(-30,\ 7.5-b)=(-30,\ -11.864916731\ldots)$$
 
-$$b = \sqrt{R^2-a^2} = \sqrt{20^2-5^2}
-= \sqrt{375} = 19.3649167\ldots\text{ mm}$$
+Its negative radial coordinate is the mathematical centre of the supporting circle, not a cutting point below the spindle axis. Only the upper arc forms this bore profile.
 
-$$h = R-b = 20-19.3649167\ldots = 0.6350833\ldots\text{ mm}$$
+$$h=20-b=0.635083269\ldots$$
 
-The wall moves outward by h on each side of the axis, so the **diameter** increases by 2h:
+$$D3=15+2h=16.270166538\ldots\ \Rightarrow\ \mathbf{16.2702\ mm}$$
 
-$$D3 = D+2h = 15+2(0.6350833\ldots)
-= 16.2701665\ldots\text{ mm}$$
+### 2.3 Find the R1 blend centres
 
-**Expected displayed maximum ID: 16.2702 mm.** Keep full precision until the final rounding.
+Each blend centre is 1 mm above the straight bore: **rc = 7.5 + 1 = 8.5**. External tangency between the R20 circle and an R1 blend requires centre separation **20 + 1 = 21**.
 
-The combined formula for this symmetric construction is:
+Their vertical centre difference is:
 
-$$D3 = D+2\left(R-\sqrt{R^2-\left(\frac{L2_A}{2}\right)^2}\right)$$
+$$H=8.5-C_r=20.364916731\ldots$$
 
-For this supported example, the R1 end blends leave the main arc's centre-plane maximum intact. Nose R changes the generated tool-reference path, not this nominal part diameter. L1 and Z-start position the shape axially; they do not change D3.
+Their axial separation q follows from q² + H² = 21²:
 
-### Why A and B give the same shape
+$$q=\sqrt{21^2-H^2}=5.125443058\ldots$$
 
-In this **symmetric** example, the main arc's centre plane is halfway between the sharp joins:
+So the front and rear blend centres are:
 
-- **L2 B = L2 A ÷ 2 = 5 mm** (front sharp join to centre plane).
-- **L1 B = L1 A + L2 B = 25 + 5 = 30 mm** (front face to centre plane).
-- With Z-start 0, the sharp joins are at Z−25 and Z−35; the centre plane is Z−30.
+$$C_F=(-30+q,\ 8.5)=(-24.874556942\ldots,\ 8.5)$$
 
-Changing A/B changes the measurement reference, not the part. Do not use the simple half-span rule for unequal front/rear diameters in Asymmetric mode.
+$$C_R=(-30-q,\ 8.5)=(-35.125443058\ldots,\ 8.5)$$
 
-### Compare with the app
+Unit vectors from the main centre toward those blend centres are:
 
-[V003](../validation/EXAMPLES.md#v003--ball-neck-id) records these exact inputs. Archived build 250 automated UI assertions passed for **D3 = 16.2702**, the A/B conversions **30 and 5**, and unchanged generated code after conversion. That is software-test evidence, not a physical machining test.
+$$u_F=(q/21,\ H/21)=(0.2440687170\ldots,\ 0.9697579396\ldots)$$
 
-## Evidence and boundaries
+$$u_R=(-q/21,\ H/21)=(-0.2440687170\ldots,\ 0.9697579396\ldots)$$
 
-On **6 December 2026**, independent arithmetic checks of the formulas above reproduced both displayed answers, the right-triangle identity and the A/B values. The current calculator implementation was also inspected for these input conventions. No proprietary code or internal logs are published here.
+The nominal main/blend tangent points are **C + 20uF** and **C + 20uR**. The bore/blend points are **CF − (0, 1)** and **CR − (0, 1)**. No angle approximation is needed to find these points.
 
-No app regression suite or new machine test was run for this documentation update. App-output evidence comes from the existing [evidence ledger](../validation/EVIDENCE.md): direct observation for the Quick Calc fixture and archived automated assertions for the Ball Neck ID fixture.
+### 2.4 Apply nose compensation and the ID tool reference
 
-These formulas apply to the named measurements and modes above. They do not claim that all Quick Calc or Round Calculator shapes use the same formula. The circular-segment example requires R > L2 A ÷ 2, equal bore diameters and valid corner blends; that inequality alone does not establish that every proposed profile or tool will fit. See [known limitations](LIMITATIONS.md) for the difference between geometry, toolpaths and machine verification.
+The nose centre follows a smaller radius inside the main enlargement, while the two bore blends require larger path radii:
+
+$$R_{main,path}=20-0.4=19.6,\qquad R_{blend,path}=1+0.4=1.4$$
+
+Apply the ID reference shift **t = (−0.4, +0.4)**:
+
+$$K=C+t=(-30.4,\ -11.464916731\ldots)$$
+
+$$K_F=C_F+t=(-25.274556942\ldots,\ 8.9)$$
+
+$$K_R=C_R+t=(-35.525443058\ldots,\ 8.9)$$
+
+The posted-reference endpoints are:
+
+| Endpoint | Formula in (Z, r) | Meaning |
+| --- | --- | --- |
+| Q1 | KF − (0, 1.4) | Front bore / front blend start |
+| Q2 | K + 19.6uF | Front blend / main arc join |
+| Q3 | K + 19.6uR | Main arc / rear blend join |
+| Q4 | KR − (0, 1.4) | Rear blend / rear bore join |
+
+For example, Q2 is:
+
+$$Z_2=-30.4+19.6(q/21)=-25.616253146\ldots$$
+
+$$X_2=2\left(7.9-b+19.6(H/21)\right)=15.084677769\ldots$$
+
+The front join can also be found from its small circle: **Q2 = KF − 1.4uF**. Both constructions give the same point because the centre separation is 21 and **19.6 + 1.4 = 21**. The same check works for the rear join. This is the tangency and continuity check between the compensated arcs.
+
+### 2.5 Convert r to X and choose each motion
+
+| Row | Motion | Calculated X diameter | Calculated Z | Posted R |
+| --- | --- | ---: | ---: | ---: |
+| 1 | G01 | 15.000000000 | -25.274556942 | — |
+| 2 | G02 | 15.084677769 | -25.616253146 | 1.400 |
+| 3 | G03 | 15.084677769 | -35.183746854 | 19.600 |
+| 4 | G02 | 15.000000000 | -35.525443058 | 1.400 |
+
+The signed sweeps about the corresponding circle centres are:
+
+| Segment | Sweep in the stated Z/r view | Posted command |
+| --- | ---: | --- |
+| Front R1.4 blend, Q1 → Q2 | −14.126804490° | G02 |
+| Main R19.6 arc, Q2 → Q3 | +28.253608979° | G03 |
+| Rear R1.4 blend, Q3 → Q4 | −14.126804490° | G02 |
+
+Negative is clockwise; positive is counterclockwise. All three are minor arcs, so the posted R values are positive. The first G01 records Q1; a safe preceding approach still needs to be defined separately.
+
+### 2.6 Exact three-decimal result
+
+```gcode
+G01 X15.000 Z-25.275
+G02 X15.085 Z-25.616 R1.400
+G03 X15.085 Z-35.184 R19.600
+G02 X15.000 Z-35.525 R1.400
+```
+
+**Match: 4 of 4 lines**, including command, X, Z and R, against [V003's archived app assertions](../validation/EXAMPLES.md#v003--ball-neck-id).
+
+For example, the calculated last Z is **−35.525443058…**, which rounds to **−35.525**, not −35.526. Keep precision until the final conversion.
+
+### 2.7 A/B references preserve this contour
+
+For this symmetric case, **L2 B = 10 ÷ 2 = 5** and **L1 B = 25 + 5 = 30**. The sharp joins remain at Z−25 and Z−35, with centre plane Z−30. Changing the reference labels does not move the part or change the code. The simple half-span relationship does not apply generally to unequal bores in Asymmetric mode.
+
+## What was verified
+
+On **6 December 2026**, a separate arithmetic check reconstructed both examples from the equations above. It did not import or execute proprietary application code. Input conventions and the tool-reference translations were checked against the implementation; the independent check then used line distances, circle intersections and unit vectors to derive the numbers.
+
+**34 checks passed**, covering circle/line distances, unit directions, nominal circle geometry, compensated tangency/continuity, endpoint radii, minor-arc directions, existence of the rounded minor arcs, and the two exact four-line output comparisons. Numeric identity checks used a tolerance of 1e−11 in the units of the respective expressions; this is a floating-point arithmetic threshold, not a machining tolerance.
+
+| Example | Recorded app evidence | Independent calculation comparison |
+| --- | --- | --- |
+| Quick Calc Type 1 | Build 250 output observed on device | All 4 G-code lines match exactly at three decimals |
+| Ball Neck (ID), Symmetric | Build 250 archived automated assertions | All 4 G-code lines match exactly at three decimals |
+
+This supports the statement **“The formulas and compensation calculations are numerically verified for these two documented examples.”** It does not support “every function is proven accurate” or a guaranteed machining tolerance. The reviewer is the maintainer; this is not third-party certification.
+
+No application regression suite or new device/machine run was performed for this documentation revision. Rounded endpoints can cause small geometric deviations from an ideal continuous contour; matching the posted text does not imply an error-free physical cut. See the [evidence ledger](../validation/EVIDENCE.md) and [known limitations](LIMITATIONS.md).
