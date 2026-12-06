@@ -25,7 +25,7 @@ Core calculations and learning content work offline. Available features and scre
 ## Start here
 
 - [User guide](docs/USER-GUIDE.md)
-- [Worked calculations: formulas and diagrams](docs/CALCULATION-WALKTHROUGHS.md)
+- [Worked calculations: inputs to exact G-code](docs/CALCULATION-WALKTHROUGHS.md)
 - [Calculation validation examples](validation/EXAMPLES.md)
 - [Evidence and scope](validation/EVIDENCE.md)
 - [Known limitations](docs/LIMITATIONS.md)
