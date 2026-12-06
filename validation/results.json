@@ -3,7 +3,7 @@
   "prepared_on": "2026-12-06",
   "date_timezone": "Asia/Kuala_Lumpur",
   "source": "Sanitized maintainer summary of inspected evidence; original artifacts are private.",
-  "new_tests_run_for_this_package": false,
+  "new_tests_run_for_this_package": true,
   "machine_validation_claimed": false,
   "fixtures": [
     {
@@ -137,6 +137,19 @@
           "skipped": 0
         },
         "scope": "Exact displayed D3, generated contour and A/B conversions. Software evidence, not machining validation."
+      },
+      "independent_arithmetic_comparison": {
+        "date": "2026-12-06",
+        "result": "passed",
+        "matched_fields": [
+          "motion command",
+          "X diameter",
+          "Z",
+          "arc R where present"
+        ],
+        "exact_lines_matched": 4,
+        "posting_decimal_places": 3,
+        "scope": "Full four-line fixture, not universal or machine validation."
       }
     },
     {
@@ -183,7 +196,36 @@
         "date": "2026-12-06",
         "result": "observed",
         "scope": "Captured app output only; not an independent compensation proof or physical machining test."
+      },
+      "independent_arithmetic_comparison": {
+        "date": "2026-12-06",
+        "result": "passed",
+        "matched_fields": [
+          "motion command",
+          "X diameter",
+          "Z",
+          "arc R where present"
+        ],
+        "exact_lines_matched": 4,
+        "posting_decimal_places": 3,
+        "scope": "Full four-line fixture, not universal or machine validation."
       }
     }
-  ]
+  ],
+  "new_tests_scope": "Documentation arithmetic checks only; no proprietary app test suite or new device/machine run.",
+  "documentation_verification": {
+    "date": "2026-12-06",
+    "method": "Separate analytic line/circle calculation; app conventions inspected, no app code imported or executed. Maintainer cross-check, not third-party certification.",
+    "checks_passed": 34,
+    "fixtures": [
+      "V003",
+      "V004"
+    ],
+    "exact_gcode_lines_matched": 8,
+    "posting_decimal_places": 3,
+    "identity_check_absolute_threshold": 1e-11,
+    "threshold_scope": "Respective expression units; not a physical machining tolerance.",
+    "walkthrough": "../docs/CALCULATION-WALKTHROUGHS.md",
+    "all_inputs_or_functions_claimed": false
+  }
 }
